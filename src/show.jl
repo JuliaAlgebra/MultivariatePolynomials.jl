@@ -187,7 +187,7 @@ function _show(io::IO, mime, p::AbstractPolynomial{T}) where {T}
     else
         _show(io, mime, first(ts))
         for t in Iterators.drop(ts, 1)
-            if isnegative(coefficient(t))
+            if _isnegative(coefficient(t))
                 print(io, " - ")
                 _show(io, mime, abs(coefficient(t)) * monomial(t))
             else
@@ -198,8 +198,12 @@ function _show(io::IO, mime, p::AbstractPolynomial{T}) where {T}
     end
 end
 
-isnegative(x::Real) = x < 0
-isnegative(x) = false
+if isdefined(Base, :isnegative)
+    _isnegative(x::Real) = Base.isnegative(x)
+else
+    _isnegative(x::Real) = x < 0
+end
+_isnegative(x) = false
 
 # RATIONAL POLY
 function _show(io::IO, mime, p::RationalPoly)
