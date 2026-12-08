@@ -15,6 +15,7 @@ function Base.show(io::IO, ::MIME"text/latex", s::CustomLaTeXPrint)
 end
 
 @testset "Show" begin
+    @test !Base.isexported(MP, :isnegative)
     Mod.@polyvar x y z
     @test sprint(show, (x * y^2 + x + 1 + y)) == "1 + y + x + xy²"
     @test sprint(show, (x + 1 + y) / x^2) == "(1 + y + x) / (x²)"
