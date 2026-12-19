@@ -127,6 +127,9 @@ end
         @test !LinearAlgebra.ishermitian(a + im)
         q = x + 1
         @test !LinearAlgebra.ishermitian(q)
+        @test LinearAlgebra.hermitianpart(x) == (x + conj(x)) / 2
+        @test LinearAlgebra.hermitianpart((3 + 4im) * a) == 3a
+        @test LinearAlgebra.hermitianpart(q) == (x + conj(x)) / 2 + 1
         err = ErrorException(
             "Complex-valued polynomials cannot be interpreted as hermitian scalars",
         )

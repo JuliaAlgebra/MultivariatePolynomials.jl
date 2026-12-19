@@ -82,6 +82,9 @@ function LinearAlgebra.hermitian(v::AbstractPolynomialLike, ::Symbol)
 end
 # This is the same implementation as `LinearAlgebra.ishermitian(::Number)`
 LinearAlgebra.ishermitian(p::AbstractPolynomialLike) = p == conj(p)
+function LinearAlgebra.hermitianpart(p::AbstractPolynomialLike)
+    return (p + p') / 2
+end
 
 LinearAlgebra.transpose(v::AbstractVariable) = v
 LinearAlgebra.transpose(m::AbstractMonomial) = m
