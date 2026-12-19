@@ -125,8 +125,22 @@ end
         @test LinearAlgebra.hermitian(p, :U) === p
         @test LinearAlgebra.hermitian(p, :L) === p
         @test !LinearAlgebra.ishermitian(a + im)
+        r = 2.0a + 1
+        @test @inferred(LinearAlgebra.hermitianpart(r)) === r
+        for v in (a, a^2, typemax(Int) * a, p)
+            h = @inferred LinearAlgebra.hermitianpart(v)
+            @test h == polynomial(v, Float64)
+            @test coefficient_type(h) === Float64
+        end
         q = x + 1
+        @test @inferred(transpose(x^2)) == x^2
+        @test @inferred(transpose(q)) == q
         @test !LinearAlgebra.ishermitian(q)
+        @test @inferred(LinearAlgebra.hermitianpart(x)) == (x + conj(x)) / 2
+        h = @inferred LinearAlgebra.hermitianpart((3 + 4im) * a)
+        @test h == 3a
+        @test coefficient_type(h) === ComplexF64
+        @test @inferred(LinearAlgebra.hermitianpart(q)) == (x + conj(x)) / 2 + 1
         err = ErrorException(
             "Complex-valued polynomials cannot be interpreted as hermitian scalars",
         )

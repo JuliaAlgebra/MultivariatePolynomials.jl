@@ -63,7 +63,7 @@ function LinearAlgebra.adjoint(p::BasisElement{B}) where {B}
     mono = adjoint(monomial(p))
     return BasisElement(Variables{B}(variables(mono)), exponents(mono))
 end
-LinearAlgebra.adjoint(m::AbstractMonomial) = conj(m)
+LinearAlgebra.adjoint(m::AbstractMonomial) = conj(transpose(m))
 function LinearAlgebra.adjoint(t::AbstractTerm)
     return _term(adjoint(coefficient(t)), adjoint(monomial(t)))
 end
@@ -80,16 +80,32 @@ function LinearAlgebra.hermitian(v::AbstractPolynomialLike, ::Symbol)
     )
     return v
 end
-# This is the same implementation as `LinearAlgebra.ishermitian(::Number)`
-LinearAlgebra.ishermitian(p::AbstractPolynomialLike) = p == conj(p)
+LinearAlgebra.ishermitian(p::AbstractPolynomialLike) = p == p'
+function LinearAlgebra.hermitianpart(p::AbstractPolynomialLike)
+    # Promote before addition, as for matrices, to avoid integer overflow.
+    T = MA.promote_operation(/, coefficient_type(p), Int)
+    q = convert(polynomial_type(p, T), p)
+    if T <: Real && is_commutative(q) && all(isreal, variables(q))
+        return q
+    end
+    return (q + q') / 2
+end
 
 LinearAlgebra.transpose(v::AbstractVariable) = v
-LinearAlgebra.transpose(m::AbstractMonomial) = m
+function LinearAlgebra.transpose(m::AbstractMonomial)
+    if is_commutative(m)
+        return m
+    end
+    return monomial(reverse(variables(m)), reverse(exponents(m)))
+end
 function LinearAlgebra.transpose(t::AbstractTerm)
-    return _term(LinearAlgebra.transpose(coefficient(t)), monomial(t))
+    return _term(transpose(coefficient(t)), transpose(monomial(t)))
 end
 function LinearAlgebra.transpose(p::AbstractPolynomial)
-    return map_coefficients(LinearAlgebra.transpose, p; nonzero = true)
+    if is_commutative(p)
+        return map_coefficients(transpose, p; nonzero = true)
+    end
+    return polynomial(map(transpose, terms(p)))
 end
 function LinearAlgebra.transpose(r::RationalPoly)
     return transpose(numerator(r)) / transpose(denominator(r))
@@ -203,7 +219,7 @@ end
 
 LinearAlgebra.symmetric_type(PT::Type{<:_APL}) = PT
 LinearAlgebra.symmetric(p::_APL, ::Symbol) = p
-LinearAlgebra.issymmetric(::_APL) = true
+LinearAlgebra.issymmetric(p::_APL) = p == transpose(p)
 
 # Amazingly, this works! Thanks, StaticArrays.jl!
 """

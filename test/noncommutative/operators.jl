@@ -27,6 +27,33 @@ import StarAlgebras as SA
     end
 end
 
+@testset "Transpose" begin
+    Mod.@ncpolyvar x y
+    m = x^2 * y
+    t = (2 + 3im) * m
+    p = t + y * x^2
+    @test @inferred(transpose(m)) == y * x^2
+    @test @inferred(transpose(t)) == (2 + 3im) * y * x^2
+    @test @inferred(transpose(p)) == (2 + 3im) * y * x^2 + m
+    @test transpose(transpose(p)) == p
+    @test adjoint(p) == conj(transpose(p))
+    @test !LinearAlgebra.issymmetric(p)
+    @test LinearAlgebra.issymmetric(m + y * x^2)
+end
+
+@testset "Hermitian part" begin
+    Mod.@ncpolyvar x y
+    m = x^2 * y
+    @test @inferred(adjoint(m)) == y * x^2
+    @test !LinearAlgebra.ishermitian(m)
+    @test @inferred(LinearAlgebra.hermitianpart(m)) == (m + y * x^2) / 2
+    p = 2.0m + x
+    @test @inferred(LinearAlgebra.hermitianpart(p)) == m + y * x^2 + x
+    p = m + typemax(Int) * x
+    @test @inferred(LinearAlgebra.hermitianpart(p)) ==
+          (m + y * x^2) / 2 + Float64(typemax(Int)) * x
+end
+
 @testset "Product with non-commutative monomials and variables" begin
     Mod.@ncpolyvar x y z
     m1 = x * (y * x)
@@ -74,34 +101,18 @@ end
         5 4 6
     ]
     p = @inferred polynomial(P, [x * y, x^2, y^2])
-    @test coefficients(p) == reverse([4, 3, 5, 4, 3, 2, 6, 5, 4])
-    @test monomials(p) == reverse([
-        x^4,
-        x^3 * y,
-        x^2 * y^2,
-        x * y^3,
-        x * y * x^2,
-        x * y * x * y,
-        y^4,
-        y^2 * x^2,
-        y^2 * x * y,
-    ])
+    # In v' * P * v, the first entry of v' is y * x.
+    expected =
+        y * x * (2x * y + 3x^2 + 4y^2) +
+        x^2 * (3x * y + 4x^2 + 5y^2) +
+        y^2 * (4x * y + 5x^2 + 6y^2)
+    @test p == expected
+    @test LinearAlgebra.ishermitian(p)
     p = @inferred polynomial(
         Q[3:-1:1, 3:-1:1],
         monomial_vector([x * y, x^2, y^2]),
     )
-    @test coefficients(p) == reverse([4, 3, 5, 4, 3, 2, 6, 5, 4])
-    @test monomials(p) == reverse([
-        x^4,
-        x^3 * y,
-        x^2 * y^2,
-        x * y^3,
-        x * y * x^2,
-        x * y * x * y,
-        y^4,
-        y^2 * x^2,
-        y^2 * x * y,
-    ])
+    @test p == expected
     q = @inferred polynomial(zeros(Float64, 0, 0), empty_monomial_vector(x))
     @test q isa AbstractPolynomialLike{Float64}
     @test q == 0
