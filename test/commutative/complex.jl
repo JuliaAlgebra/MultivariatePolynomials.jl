@@ -129,6 +129,8 @@ end
         @test @inferred(LinearAlgebra.hermitianpart(r)) === r
         @test @inferred(LinearAlgebra.hermitianpart(p)) == p
         q = x + 1
+        @test @inferred(transpose(x^2)) == x^2
+        @test @inferred(transpose(q)) == q
         @test !LinearAlgebra.ishermitian(q)
         @test @inferred(LinearAlgebra.hermitianpart(x)) == (x + conj(x)) / 2
         @test @inferred(LinearAlgebra.hermitianpart((3 + 4im) * a)) == 3a

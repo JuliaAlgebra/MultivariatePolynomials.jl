@@ -27,6 +27,20 @@ import StarAlgebras as SA
     end
 end
 
+@testset "Transpose" begin
+    Mod.@ncpolyvar x y
+    m = x^2 * y
+    t = (2 + 3im) * m
+    p = t + y * x^2
+    @test @inferred(transpose(m)) == y * x^2
+    @test @inferred(transpose(t)) == (2 + 3im) * y * x^2
+    @test @inferred(transpose(p)) == (2 + 3im) * y * x^2 + m
+    @test transpose(transpose(p)) == p
+    @test adjoint(p) == conj(transpose(p))
+    @test !LinearAlgebra.issymmetric(p)
+    @test LinearAlgebra.issymmetric(m + y * x^2)
+end
+
 @testset "Hermitian part" begin
     Mod.@ncpolyvar x y
     m = x^2 * y
