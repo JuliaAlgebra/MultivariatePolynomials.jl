@@ -125,11 +125,14 @@ end
         @test LinearAlgebra.hermitian(p, :U) === p
         @test LinearAlgebra.hermitian(p, :L) === p
         @test !LinearAlgebra.ishermitian(a + im)
+        r = 2.0a + 1
+        @test @inferred(LinearAlgebra.hermitianpart(r)) === r
+        @test @inferred(LinearAlgebra.hermitianpart(p)) == p
         q = x + 1
         @test !LinearAlgebra.ishermitian(q)
-        @test LinearAlgebra.hermitianpart(x) == (x + conj(x)) / 2
-        @test LinearAlgebra.hermitianpart((3 + 4im) * a) == 3a
-        @test LinearAlgebra.hermitianpart(q) == (x + conj(x)) / 2 + 1
+        @test @inferred(LinearAlgebra.hermitianpart(x)) == (x + conj(x)) / 2
+        @test @inferred(LinearAlgebra.hermitianpart((3 + 4im) * a)) == 3a
+        @test @inferred(LinearAlgebra.hermitianpart(q)) == (x + conj(x)) / 2 + 1
         err = ErrorException(
             "Complex-valued polynomials cannot be interpreted as hermitian scalars",
         )

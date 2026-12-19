@@ -63,7 +63,12 @@ function LinearAlgebra.adjoint(p::BasisElement{B}) where {B}
     mono = adjoint(monomial(p))
     return BasisElement(Variables{B}(variables(mono)), exponents(mono))
 end
-LinearAlgebra.adjoint(m::AbstractMonomial) = conj(m)
+function LinearAlgebra.adjoint(m::AbstractMonomial)
+    if is_commutative(m)
+        return conj(m)
+    end
+    return monomial(reverse(adjoint.(variables(m))), reverse(exponents(m)))
+end
 function LinearAlgebra.adjoint(t::AbstractTerm)
     return _term(adjoint(coefficient(t)), adjoint(monomial(t)))
 end
@@ -80,9 +85,14 @@ function LinearAlgebra.hermitian(v::AbstractPolynomialLike, ::Symbol)
     )
     return v
 end
-# This is the same implementation as `LinearAlgebra.ishermitian(::Number)`
-LinearAlgebra.ishermitian(p::AbstractPolynomialLike) = p == conj(p)
+LinearAlgebra.ishermitian(p::AbstractPolynomialLike) = p == p'
 function LinearAlgebra.hermitianpart(p::AbstractPolynomialLike)
+    if p isa AbstractPolynomial{<:Real} &&
+       is_commutative(p) &&
+       MA.promote_operation(/, typeof(p), Int) === typeof(p) &&
+       all(isreal, variables(p))
+        return p
+    end
     return (p + p') / 2
 end
 
