@@ -26,6 +26,7 @@ MP.@scalar_arithmetic Matrix{Int}
     @test 2x isa MP.AbstractTerm
     @test p isa MP.AbstractPolynomial
     @test typeof(p) === Mod.Polynomial{Int}
+    @test typeof(2x) === Mod.Term{Int}
     @test MP.term_type(x) === Mod.Term{Bool}
     @test MP.polynomial_type(x) === Mod.Polynomial{Bool}
     @test MP.polynomial_type(p, Float64) === Mod.Polynomial{Float64}
@@ -38,10 +39,6 @@ MP.@scalar_arithmetic Matrix{Int}
     @test MP.polynomial(p) === p
     @test MP.polynomial!(p) === p
     @test MP.polynomial!(2x, Float64) isa Mod.Polynomial{Float64}
-    @static if nameof(Mod) == :DynamicPolynomials
-        @test sprint(show, typeof(p)) == "DynamicPolynomials.Polynomial{$Int}"
-        @test sprint(show, typeof(2x)) == "DynamicPolynomials.Term{$Int}"
-    end
     @test promote_type(typeof(x), String) === Any
     @test_throws MethodError p * "x"
     @test MP.coefficients(@inferred p * 0.5) == [0.5, 1.0]
