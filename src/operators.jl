@@ -82,13 +82,13 @@ function LinearAlgebra.hermitian(v::AbstractPolynomialLike, ::Symbol)
 end
 LinearAlgebra.ishermitian(p::AbstractPolynomialLike) = p == p'
 function LinearAlgebra.hermitianpart(p::AbstractPolynomialLike)
-    if p isa AbstractPolynomial{<:Real} &&
-       is_commutative(p) &&
-       MA.promote_operation(/, typeof(p), Int) === typeof(p) &&
-       all(isreal, variables(p))
-        return p
+    # Promote before addition, as for matrices, to avoid integer overflow.
+    T = MA.promote_operation(/, coefficient_type(p), Int)
+    q = convert(polynomial_type(p, T), p)
+    if T <: Real && is_commutative(q) && all(isreal, variables(q))
+        return q
     end
-    return (p + p') / 2
+    return (q + q') / 2
 end
 
 LinearAlgebra.transpose(v::AbstractVariable) = v

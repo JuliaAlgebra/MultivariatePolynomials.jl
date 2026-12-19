@@ -49,6 +49,9 @@ end
     @test @inferred(LinearAlgebra.hermitianpart(m)) == (m + y * x^2) / 2
     p = 2.0m + x
     @test @inferred(LinearAlgebra.hermitianpart(p)) == m + y * x^2 + x
+    p = m + typemax(Int) * x
+    @test @inferred(LinearAlgebra.hermitianpart(p)) ==
+          (m + y * x^2) / 2 + Float64(typemax(Int)) * x
 end
 
 @testset "Product with non-commutative monomials and variables" begin
